@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Japan 2026 滑雪之旅</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2a241c">
+<meta name="description" content="10 天滑雪+東京行程規劃">
+
+<!-- iOS PWA -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Japan 2026">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Noto+Sans+TC:wght@300;400;500;600;700&family=Caveat:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #efe6d2;
+    --card: #faf6ea;
+    --card-soft: #f4ecda;
+    --ink: #3d3528;
+    --ink-soft: #6f6353;
+    --ink-faint: #a89a82;
+    --active: #2a241c;
+    --active-text: #faf6ea;
+    --accent: #b8533a;
+    --tag-bg: #ede0c8;
+    --tag-text: #806648;
+    --tag-accent-bg: #e8c7bd;
+    --tag-accent-text: #9c4a35;
+    --line: #d8cab0;
+    --green: #6b8c5f;
+    --red: #b8533a;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 20px 0;
+  }
+
+  /* ---------- Header ---------- */
+  .header {
+    padding: 30px 0 10px;
+    position: relative;
+  }
+  .header .brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink-soft);
+    letter-spacing: 1px;
+  }
+  .header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 56px;
+    line-height: 1.1;
+    margin-top: 4px;
+    color: var(--ink);
+  }
+  .header h1 .subtitle {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-weight: 500;
+    font-size: 22px;
+    margin-left: 8px;
+    color: var(--ink);
+  }
+  .header .settings {
+    position: absolute;
+    right: 0;
+    top: 40px;
+    width: 42px;
+    height: 42px;
+    background: var(--card);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    cursor: pointer;
+    font-size: 18px;
+  }
+  .view-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 28px;
+    color: var(--ink);
+    margin: 10px 0;
+  }
+  .view-title .zh {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+    color: var(--ink-soft);
+    margin-left: 8px;
+  }
+
+  /* ---------- Day Picker ---------- */
+  .day-picker-wrap {
+    margin: 24px -20px 0;
+    padding: 0 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .day-picker-wrap::-webkit-scrollbar { display: none; }
+
+  .day-picker {
+    display: flex;
+    gap: 10px;
+    padding-bottom: 8px;
+  }
+  .day-card {
+    flex: 0 0 70px;
+    height: 95px;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .day-card .weekday {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ink-soft);
+    letter-spacing: 1px;
+  }
+  .day-card .day-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .day-card .month {
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+  .day-card .day-label {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--ink-faint);
+  }
+  .day-card.active {
+    background: var(--active);
+  }
+  .day-card.active .weekday,
+  .day-card.active .day-num,
+  .day-card.active .month,
+  .day-card.active .day-label {
+    color: var(--active-text);
+  }
+
+  /* ---------- Slider ---------- */
+  .slider-wrap {
+    margin: 16px 30px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .slider-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--card);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+  .slider-track {
+    flex: 1;
+    height: 4px;
+    background: var(--card);
+    border-radius: 2px;
+    position: relative;
+  }
+  .slider-fill {
+    height: 100%;
+    background: var(--ink-soft);
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+  .slider-thumb {
+    position: absolute;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    background: var(--card);
+    border: 2px solid var(--ink-soft);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: left 0.3s;
+  }
+  .slider-label {
+    text-align: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+  }
+
+  /* ---------- Theme Card ---------- */
+  .theme-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .theme-card .theme-title {
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .theme-card .theme-subtitle {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--card-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--ink-soft);
+    border: none;
+    transition: all 0.2s;
+  }
+  .icon-btn:hover {
+    background: var(--ink-soft);
+    color: var(--card);
+  }
+
+  /* ---------- Timeline ---------- */
+  .timeline-item {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    transition: all 0.2s;
+    position: relative;
+  }
+  .timeline-item:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+  .timeline-item.transit {
+    background: var(--card-soft);
+  }
+  .timeline-time {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 22px;
+    color: var(--ink);
+    line-height: 1;
+    padding-top: 2px;
+  }
+  .timeline-content .title {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.4;
+    margin-bottom: 8px;
+    padding-right: 60px;
+  }
+  .timeline-content .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .tag {
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .tag.accent {
+    background: var(--tag-accent-bg);
+    color: var(--tag-accent-text);
+  }
+  .timeline-content .location {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    line-height: 1.5;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  .timeline-content .note {
+    font-size: 11px;
+    color: var(--ink-faint);
+    line-height: 1.5;
+    margin-top: 6px;
+    font-style: italic;
+  }
+  .timeline-content .price {
+    display: inline-block;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    color: var(--accent);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .timeline-content .backup {
+    margin-top: 8px;
+    padding: 6px 10px;
+    background: rgba(184, 83, 58, 0.06);
+    border-left: 2px solid var(--accent);
+    border-radius: 4px;
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+  .timeline-content .backup b {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .item-actions {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 4px;
+  }
+  .mini-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--ink-faint);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .mini-btn:hover {
+    background: var(--card-soft);
+    color: var(--ink);
+  }
+  .mini-btn.edited {
+    color: var(--accent);
+  }
+
+  /* ---------- Summary ---------- */
+  .day-summary {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 16px 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .day-summary h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 18px;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 13px;
+    color: var(--ink-soft);
+    border-bottom: 1px dashed var(--line);
+  }
+  .summary-row:last-child {
+    border-bottom: none;
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .summary-row .price {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+  }
+
+  /* ---------- Notes ---------- */
+  .notes-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .notes-card .notes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .notes-card .notes-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .notes-card .notes-edit {
+    font-size: 11px;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .notes-card .notes-body {
+    font-family: 'Caveat', cursive;
+    font-size: 17px;
+    color: var(--ink-faint);
+    line-height: 1.6;
+    min-height: 60px;
+    border: none;
+    background: transparent;
+    width: 100%;
+    resize: vertical;
+    outline: none;
+  }
+  .notes-card .notes-body:focus {
+    color: var(--ink);
+  }
+
+  /* ---------- Map View ---------- */
+  .map-iframe-wrap {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 8px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .map-iframe-wrap iframe {
+    width: 100%;
+    height: 300px;
+    border: none;
+    border-radius: 12px;
+    display: block;
+  }
+  .map-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .map-place {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .map-place:hover {
+    background: var(--card-soft);
+  }
+  .map-place.active {
+    background: var(--active);
+    color: var(--active-text);
+  }
+  .map-place-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .map-place .place-time {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 15px;
+    margin-right: 8px;
+    display: inline-block;
+    min-width: 50px;
+  }
+  .map-place .place-name {
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .map-place .place-addr {
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: 4px;
+  }
+  .map-place.active .place-addr {
+    color: rgba(250, 246, 234, 0.6);
+  }
+  .map-place .place-go {
+    font-size: 18px;
+    margin-left: 8px;
+    color: var(--ink-soft);
+  }
+  .map-place.active .place-go {
+    color: var(--active-text);
+  }
+
+  /* ---------- Budget View ---------- */
+  .budget-header {
+    background: var(--active);
+    color: var(--active-text);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .budget-header .label {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 14px;
+    opacity: 0.7;
+    letter-spacing: 1px;
+  }
+  .budget-header .amount {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 40px;
+    line-height: 1.2;
+    margin-top: 4px;
+  }
+  .budget-header .twd {
+    font-size: 14px;
+    opacity: 0.6;
+    margin-top: 2px;
+  }
+  .budget-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .budget-stat {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .budget-stat .stat-label {
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+  .budget-stat .stat-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 22px;
+    color: var(--ink);
+  }
+  .budget-stat .stat-sub {
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: 2px;
+  }
+  .expense-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .expense-item {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .expense-cat {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--card-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+  .expense-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .expense-name {
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .expense-meta {
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: 2px;
+  }
+  .expense-amount {
+    text-align: right;
+  }
+  .expense-amount .jpy {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .expense-amount .twd {
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: 2px;
+  }
+  .expense-del {
+    color: var(--ink-faint);
+    cursor: pointer;
+    padding: 4px 8px;
+    font-size: 14px;
+  }
+  .expense-del:hover {
+    color: var(--accent);
+  }
+  .add-btn {
+    width: 100%;
+    background: var(--card);
+    border: 2px dashed var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .add-btn:hover {
+    background: var(--card-soft);
+    border-color: var(--ink-soft);
+    color: var(--ink);
+  }
+  .empty-state {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 30px 20px;
+    text-align: center;
+    color: var(--ink-faint);
+    font-size: 13px;
+  }
+
+  /* ---------- Modal ---------- */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(45, 37, 32, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  .modal-overlay.show {
+    display: flex;
+    animation: fadeIn 0.2s ease;
+  }
+  .modal {
+    background: var(--bg);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 420px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 24px;
+    animation: slideUp 0.3s ease;
+  }
+  .modal h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 26px;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+  .form-group {
+    margin-bottom: 14px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    border-color: var(--ink-soft);
+  }
+  .form-group textarea {
+    resize: vertical;
+    min-height: 60px;
+    font-family: inherit;
+  }
+  .form-group-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .category-picker {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .cat-option {
+    background: var(--card);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 10px 4px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-soft);
+    transition: all 0.2s;
+  }
+  .cat-option:hover {
+    background: var(--card-soft);
+  }
+  .cat-option.selected {
+    background: var(--active);
+    color: var(--active-text);
+    border-color: var(--active);
+  }
+  .cat-option .cat-emoji {
+    font-size: 22px;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--active);
+    color: var(--active-text);
+  }
+  .btn-primary:hover {
+    background: var(--ink);
+  }
+  .btn-secondary {
+    background: var(--card);
+    color: var(--ink-soft);
+  }
+  .btn-secondary:hover {
+    background: var(--card-soft);
+  }
+  .btn-danger {
+    background: transparent;
+    color: var(--accent);
+  }
+  .btn-danger:hover {
+    background: rgba(184, 83, 58, 0.1);
+  }
+  .reset-link {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 11px;
+    color: var(--ink-faint);
+    cursor: pointer;
+  }
+  .reset-link:hover {
+    color: var(--accent);
+  }
+
+  /* ---------- Bottom Nav ---------- */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    padding: 12px 20px 18px;
+    z-index: 100;
+  }
+  .bottom-nav-inner {
+    max-width: 480px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    position: relative;
+  }
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    color: var(--ink-soft);
+    transition: color 0.2s;
+    background: none;
+    border: none;
+    font-family: inherit;
+    padding: 4px;
+  }
+  .nav-item:hover, .nav-item.active {
+    color: var(--ink);
+  }
+  .nav-item.active .nav-label {
+    font-weight: 700;
+  }
+  .nav-icon {
+    font-size: 20px;
+  }
+  .nav-label {
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .nav-center {
+    position: relative;
+  }
+  .nav-center .nav-icon-wrap {
+    position: absolute;
+    top: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 52px;
+    height: 52px;
+    background: var(--card);
+    border: 3px solid var(--bg);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    font-size: 22px;
+    color: var(--ink);
+  }
+  .nav-center .nav-label {
+    margin-top: 24px;
+  }
+
+  /* ---------- Animations ---------- */
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .view {
+    animation: fadeIn 0.3s ease;
+  }
+  .hidden {
+    display: none !important;
+  }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 380px) {
+    .header h1 { font-size: 48px; }
+    .day-card { flex: 0 0 64px; }
+  }
+
+  /* ---------- Mobile / PWA optimizations ---------- */
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  /* 避免 iOS input focus 時頁面縮放 */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+
+  /* 按鈕/卡片不要被選取藍光 */
+  button, .day-card, .nav-item, .icon-btn, .mini-btn,
+  .map-place, .cat-option, .timeline-item, .expense-item {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  /* 但 textarea / input 還是要能選取 */
+  textarea, input { -webkit-user-select: text; user-select: text; }
+
+  /* iPhone 安全區域（瀏海/Dynamic Island/底部 home bar） */
+  body {
+    padding-top: env(safe-area-inset-top);
+  }
+  .bottom-nav {
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
+
+  /* PWA standalone 模式專屬樣式 */
+  @media all and (display-mode: standalone) {
+    .header { padding-top: 10px; }
+  }
+
+  /* 小螢幕的微調 */
+  @media (max-width: 480px) {
+    .container { padding: 16px 16px 0; }
+    .header h1 { font-size: 50px; }
+    .modal { padding: 20px; }
+  }
+
+  /* 滾動條淺色化（桌面看起來舒服） */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink-faint); }
+
+  /* 安裝橫幅 */
+  .install-banner {
+    position: fixed;
+    bottom: 90px;
+    left: 16px;
+    right: 16px;
+    max-width: 448px;
+    margin: 0 auto;
+    background: var(--active);
+    color: var(--active-text);
+    padding: 12px 16px;
+    border-radius: 14px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    z-index: 200;
+    animation: slideUp 0.3s ease;
+  }
+  .install-banner.show { display: flex; }
+  .install-banner .ib-text { flex: 1; font-size: 13px; line-height: 1.4; }
+  .install-banner .ib-text b { display: block; font-size: 14px; margin-bottom: 2px; }
+  .install-banner button {
+    background: var(--active-text);
+    color: var(--active);
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .install-banner .ib-close {
+    background: transparent;
+    color: var(--active-text);
+    font-size: 18px;
+    padding: 4px 8px;
+    opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">Sci · Viaggio · 滑雪之旅</div>
+    <h1>Japan <span class="subtitle">2026 遊記</span></h1>
+    <div class="settings" onclick="openSettings()">⚙</div>
+  </header>
+
+  <!-- Day Picker (shared across views) -->
+  <div class="day-picker-wrap">
+    <div class="day-picker" id="dayPicker"></div>
+  </div>
+
+  <!-- Slider -->
+  <div class="slider-wrap">
+    <button class="slider-btn" onclick="changeDay(-1)">‹</button>
+    <div class="slider-track">
+      <div class="slider-fill" id="sliderFill"></div>
+      <div class="slider-thumb" id="sliderThumb"></div>
+    </div>
+    <button class="slider-btn" onclick="changeDay(1)">›</button>
+  </div>
+  <div class="slider-label" id="sliderLabel">Day 1 / 10</div>
+
+  <!-- ===== View: Itinerary ===== -->
+  <div class="view" id="view-itinerary">
+    <div class="theme-card" id="themeCard"></div>
+    <div id="dayContent"></div>
+    <div class="day-summary" id="daySummary"></div>
+    <div class="notes-card">
+      <div class="notes-header">
+        <div class="notes-title">📝 今日筆記</div>
+      </div>
+      <textarea class="notes-body" id="notesBody" placeholder="點擊這裡寫下今天的心情、想吃的、買到的、有趣的見聞…"></textarea>
+    </div>
+  </div>
+
+  <!-- ===== View: Map ===== -->
+  <div class="view hidden" id="view-map">
+    <h2 class="view-title">Map <span class="zh">當日地圖 + 所有地點</span></h2>
+    <div class="map-iframe-wrap">
+      <iframe id="mapFrame" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+    <div class="map-list" id="mapList"></div>
+  </div>
+
+  <!-- ===== View: Budget ===== -->
+  <div class="view hidden" id="view-budget">
+    <h2 class="view-title">Budget <span class="zh">記帳分帳</span></h2>
+    <div class="budget-header">
+      <div class="label">TODAY'S SPENDING</div>
+      <div class="amount" id="budgetAmount">¥0</div>
+      <div class="twd" id="budgetTwd">≈ NT$0</div>
+    </div>
+    <div class="budget-stats">
+      <div class="budget-stat">
+        <div class="stat-label">今日筆數</div>
+        <div class="stat-value" id="budgetCount">0</div>
+        <div class="stat-sub">筆消費</div>
+      </div>
+      <div class="budget-stat">
+        <div class="stat-label">行程總花費</div>
+        <div class="stat-value" id="budgetTotal">¥0</div>
+        <div class="stat-sub" id="budgetTotalTwd">≈ NT$0</div>
+      </div>
+    </div>
+    <div class="expense-list" id="expenseList"></div>
+    <button class="add-btn" onclick="openExpenseModal()">＋ 新增記帳</button>
+  </div>
+
+  <!-- ===== View: Saved ===== -->
+  <div class="view hidden" id="view-saved">
+    <h2 class="view-title">Saved <span class="zh">備用景點</span></h2>
+    <div class="empty-state">
+      📍 收藏想去的地方<br><br>
+      （未來功能：能標記行程外想去的景點）
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== Edit Modal ===== -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h2>編輯行程</h2>
+    <div class="form-group-row">
+      <div class="form-group">
+        <label>時間</label>
+        <input type="time" id="editTime">
+      </div>
+      <div class="form-group">
+        <label>類型</label>
+        <select id="editType">
+          <option value="normal">一般</option>
+          <option value="transit">交通</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>標題</label>
+      <input type="text" id="editTitle" placeholder="例：大黑家 天丼">
+    </div>
+    <div class="form-group">
+      <label>地點</label>
+      <input type="text" id="editLocation" placeholder="例：東京都台東区浅草 1-38-10">
+    </div>
+    <div class="form-group">
+      <label>備註</label>
+      <textarea id="editNote" placeholder="例：130 年老店、米其林必比登"></textarea>
+    </div>
+    <div class="form-group">
+      <label>費用 / 價格資訊</label>
+      <input type="text" id="editPrice" placeholder="例：¥2,000">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('editModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveEdit()">儲存</button>
+    </div>
+    <div class="reset-link" onclick="resetItemEdit()">重置為原始內容</div>
+  </div>
+</div>
+
+<!-- ===== Expense Modal ===== -->
+<div class="modal-overlay" id="expenseModal">
+  <div class="modal">
+    <h2 id="expenseModalTitle">新增記帳</h2>
+    <div class="form-group">
+      <label>分類</label>
+      <div class="category-picker" id="catPicker"></div>
+    </div>
+    <div class="form-group">
+      <label>項目</label>
+      <input type="text" id="expName" placeholder="例：一蘭拉麵">
+    </div>
+    <div class="form-group-row">
+      <div class="form-group">
+        <label>金額 (¥)</label>
+        <input type="number" id="expAmount" placeholder="1000">
+      </div>
+      <div class="form-group">
+        <label>≈ NT$</label>
+        <input type="text" id="expTwd" readonly style="background: var(--card-soft);">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('expenseModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveExpense()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Settings Modal ===== -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <h2>設定</h2>
+    <div class="form-group">
+      <label>日幣 → 台幣 匯率（每 1 日幣）</label>
+      <input type="number" id="rateInput" step="0.001">
+      <div style="font-size: 11px; color: var(--ink-faint); margin-top: 4px;">
+        預設 0.22 （¥100 = NT$22 左右）
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('settingsModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveSettings()">儲存</button>
+    </div>
+    <div class="reset-link" onclick="confirmResetAll()">⚠ 重置所有資料</div>
+  </div>
+</div>
+
+<!-- Install Banner (PWA) -->
+<div class="install-banner" id="installBanner">
+  <div class="ib-text">
+    <b>📱 加到主畫面</b>
+    像 App 一樣全螢幕使用，離線也能看
+  </div>
+  <button id="installBtn" onclick="triggerInstall()">安裝</button>
+  <button class="ib-close" onclick="dismissInstall()">×</button>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="nav-item active" data-view="itinerary" onclick="setView('itinerary')">
+      <div class="nav-icon">📅</div>
+      <div class="nav-label">行程</div>
+    </button>
+    <button class="nav-item" data-view="map" onclick="setView('map')">
+      <div class="nav-icon">🗺</div>
+      <div class="nav-label">地圖</div>
+    </button>
+    <button class="nav-item nav-center" data-view="itinerary" onclick="setView('itinerary')">
+      <div class="nav-icon-wrap">🏠</div>
+      <div class="nav-label">首頁</div>
+    </button>
+    <button class="nav-item" data-view="budget" onclick="setView('budget')">
+      <div class="nav-icon">💴</div>
+      <div class="nav-label">記帳</div>
+    </button>
+    <button class="nav-item" data-view="saved" onclick="setView('saved')">
+      <div class="nav-icon">🔖</div>
+      <div class="nav-label">景點</div>
+    </button>
+  </div>
+</nav>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
